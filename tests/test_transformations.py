@@ -6,9 +6,10 @@ SCHEMA = "order_id STRING, region STRING, amount INT"
 
 def test_clean_orders(spark):
     input_df = spark.createDataFrame(
-        [("O1", " north", 100),     # messy region → should become NORTH
+        [("O1", " north", 100),     # messy region → NORTH
          ("O2", "south", 0),        # amount 0 → filtered out
-         ("O3", "East ", -5)],      # negative amount → filtered out
+         ("O3", "East ", -5),       # negative → filtered out
+         ("O4", None, 300)],        # no region → filtered out (NEW)
         SCHEMA)
     expected = spark.createDataFrame([("O1", "NORTH", 100)], SCHEMA)
 
