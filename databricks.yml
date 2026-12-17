@@ -1,0 +1,29 @@
+bundle:
+  name: databricks-cicd-demo
+
+variables:
+  schema:
+    description: Schema the pipeline writes to
+    default: dev_demo
+
+resources:
+  jobs:
+    demo_pipeline:
+      name: demo_pipeline
+      tasks:
+        - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ./notebooks/run_pipeline.ipynb
+            base_parameters:
+              schema: ${var.schema}      # becomes the notebook's "schema" widget
+
+targets:
+  dev:
+    mode: development                    # job name gets a [dev <you>] prefix
+    default: true
+    variables:
+      schema: dev_demo
+
+  prod:
+    variables:
+      schema: prod_demo

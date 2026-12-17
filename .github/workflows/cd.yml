@@ -1,0 +1,43 @@
+name: CD
+
+on:
+  push:
+    branches: [ main ]          # runs after a PR is merged into main
+  workflow_dispatch:            # manual "Run workflow" button
+
+env:                            # the Databricks CLI reads these automatically
+  DATABRICKS_HOST:  ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main            # installs the Databricks CLI
+
+      - name: Validate bundle (dev)
+        run: databricks bundle validate -t dev
+
+      - name: Deploy to dev
+        run: databricks bundle deploy -t dev
+
+      - name: Smoke test - run the dev job
+        run: databricks bundle run -t dev demo_pipeline
+
+  deploy-prod:
+    needs: deploy-dev                # only after dev succeeded
+    runs-on: ubuntu-latest
+    environment: prod                # waits for approval (set up in C6.2)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+
+      - name: Validate bundle (prod)
+        run: databricks bundle validate -t prod
+
+      - name: Deploy to prod
+        run: databricks bundle deploy -t prod
+
+      - name: Run the prod job
+        run: databricks bundle run -t prod demo_pipeline
