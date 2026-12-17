@@ -1,2 +1,5 @@
 pyspark==3.5.3
 pytest
+pandas<2.3
+numpy<2
+pyarrow
